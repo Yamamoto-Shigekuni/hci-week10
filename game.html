@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[DH] 學術行車紀錄器與防彈沙盒</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    .sandbox-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 40px;
+    }
+    #game-canvas {
+      border: 1px solid var(--color-gray-dark);
+      background-color: var(--bg-dark);
+      border-radius: var(--border-radius-md);
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    }
+    .action-panel {
+      margin-top: 20px;
+      width: 100%;
+      max-width: 700px;
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+    }
+    .log-panel {
+      width: 100%;
+      max-width: 700px;
+      background: rgba(10, 10, 10, 0.95);
+      border: 1px solid var(--color-gray-dark);
+      border-radius: var(--border-radius-sm);
+      padding: 15px;
+      margin-top: 20px;
+      height: 120px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      color: #06D6A0;
+    }
+    .log-line {
+      margin-bottom: 5px;
+      border-left: 2px solid var(--color-laser-green);
+      padding-left: 8px;
+    }
+    .badge-label {
+      background: var(--color-laser-green-dim);
+      border: 1px solid var(--color-laser-green);
+      color: var(--color-laser-green);
+      padding: 2px 6px;
+      font-size: 0.75rem;
+      border-radius: var(--border-radius-sm);
+    }
+  </style>
+</head>
+<body class="monospace">
+
+  <canvas id="tufte-background-canvas"></canvas>
+
+  <header class="main-header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="index.html" class="logo-area">
+          <span class="logo-tag">[DH]</span>
+          <span class="logo-text">Dynamic Handoff</span>
+        </a>
+        <div class="header-right">
+          <span class="badge-label" id="sandbox-id-badge">ID: LOADING...</span>
+          <span class="status-badge" id="network-ping">RTT: 15ms</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="margin-top: 90px; margin-bottom: 50px;">
+    
+    <!-- Game Stage -->
+    <div class="sandbox-container" id="sandbox-stage">
+      <div style="text-align: center; margin-bottom: 15px;">
+        <h1 class="color-laser-green" style="font-size: 1.8rem; margin-bottom: 5px;">> FORENSIC BOUNDARY SANDBOX / 法醫監管沙盒</h1>
+        <p style="color: var(--color-gray-med); font-size: 0.9rem;">環境指紋：Bulk Extractor v2.1 | 原始封包指紋加密中</p>
+      </div>
+
+      <canvas id="game-canvas"></canvas>
+
+      <div class="action-panel">
+        <button class="btn btn-outline" onclick="location.href='commission.html'" style="flex: 1;">[ 重新填寫 / RE-ENTER BRIEF ]</button>
+        <button class="btn btn-primary" id="signoff-action-btn" onclick="triggerSignoff()" style="flex: 2; font-weight: bold; font-size: 1.1rem; box-shadow: 0 0 15px var(--color-laser-green-glow);">[ 畫押簽核 / SIGNOFF ANOMALY ]</button>
+      </div>
+
+      <div class="log-panel" id="sandbox-logs">
+        <div class="log-line">系統載入中...</div>
+      </div>
+    </div>
+
+    <!-- Success Stage (Hidden by default) -->
+    <div class="card hidden" id="success-card" style="max-width: 750px; margin: 40px auto 0;">
+      <div style="text-align: center; margin-bottom: 25px;">
+        <span style="font-size: 4rem; color: var(--color-laser-green);">✔</span>
+        <h2 class="color-laser-green" style="font-size: 2rem; margin-top: 10px;">> EVIDENCE ACQUIRED / 證據已封印</h2>
+        <p style="color: var(--color-gray-med); margin-top: 5px;">原始數據與決策日誌已成功編譯為學術行車紀錄器封包，並已自動觸發檔案下載！</p>
+      </div>
+
+      <div style="background: rgba(0,0,0,0.5); border: 1px solid var(--color-gray-dark); padding: 15px; border-radius: var(--border-radius-sm); margin-bottom: 20px;">
+        <h3 class="color-laser-green" style="font-size: 1rem; margin-bottom: 8px;">[ SHA-256 數位簽章與安全指紋 ]</h3>
+        <p style="font-size: 0.9rem; word-break: break-all; color: white;">
+          <strong>原始日誌雜湊：</strong> <span id="sha-raw">Computing...</span><br>
+          <strong>環境指紋雜湊：</strong> <span id="sha-env">Computing...</span>
+        </p>
+      </div>
+
+      <div style="margin-bottom: 25px;">
+        <h3 class="color-laser-green" style="font-size: 1rem; margin-bottom: 10px;">[ 規格書 Markdown 預覽 ]</h3>
+        <pre id="spec-preview" style="background: #050505; border: 1px solid #222; padding: 15px; max-height: 250px; overflow-y: auto; font-size: 0.85rem; color: #a9ffc6; font-family: var(--font-mono); line-height: 1.5; white-space: pre-wrap;"></pre>
+      </div>
+
+      <div style="display: flex; gap: 15px;">
+        <button class="btn btn-outline" id="download-spec-btn" style="flex: 1;">[ 重新下載規格書 ]</button>
+        <button class="btn btn-primary" onclick="location.href='index.html'" style="flex: 1;">[ 回到首頁 / BACK HOME ]</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Firebase SDK Compat -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <!-- Sandbox boss-fight engine -->
+  <script src="games/boss-fight.js"></script>
+
+  <script>
+    // Firebase Config
+    const firebaseConfig = {
+      projectId: "hci-week11-dh"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // Elements
+    const logContainer = document.getElementById('sandbox-logs');
+    const badge = document.getElementById('sandbox-id-badge');
+
+    // Parse URL parameter
+    const urlParams = new URLSearchParams(window.location.search);
+    const commissionId = urlParams.get('id');
+    badge.textContent = `ID: ${commissionId || 'UNKNOWN'}`;
+
+    let commissionData = null;
+    let compiledMarkdown = '';
+
+    // Logger helper
+    function addLog(text, type = 'info') {
+      const line = document.createElement('div');
+      line.className = 'log-line';
+      if (type === 'warn') {
+        line.style.borderLeftColor = '#E63946';
+        line.style.color = '#E63946';
+      } else if (type === 'success') {
+        line.style.borderLeftColor = 'var(--color-laser-green)';
+        line.style.color = 'var(--color-laser-green)';
+      }
+      line.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+      logContainer.appendChild(line);
+      logContainer.scrollTop = logContainer.scrollHeight;
+    }
+
+    // Load data
+    function loadCommissionAndStart() {
+      addLog("正在與雲端資料庫同步，索取委託數據...", 'info');
+      
+      if (!commissionId) {
+        addLog("錯誤：無效的委託 ID。", 'warn');
+        return;
+      }
+
+      // Try local fallback first if local ID
+      if (commissionId.startsWith('local_')) {
+        const localDataStr = localStorage.getItem(`dh_commission_${commissionId}`);
+        if (localDataStr) {
+          commissionData = JSON.parse(localDataStr);
+          addLog("偵測到本地離線暫存委託，成功載入！", 'success');
+          onDataLoaded();
+        } else {
+          addLog("未能在本地快取中找到委託資料。", 'warn');
+        }
+        return;
+      }
+
+      // Query from Firestore
+      db.collection("commissions").doc(commissionId).get()
+        .then((doc) => {
+          if (doc.exists) {
+            commissionData = doc.data();
+            addLog(`雲端資料同步完成！已成功對接委託項目，擁有者：${commissionData.name}`, 'success');
+            onDataLoaded();
+          } else {
+            addLog("未能在雲端資料庫中找到該委託 document。", 'warn');
+          }
+        })
+        .catch((err) => {
+          addLog(`雲端資料庫讀取超時或失敗。正在嘗試從本機 LocalStorage 尋找備援快取...`, 'warn');
+          // Try local fallback as secondary
+          const keys = Object.keys(localStorage);
+          const matchedKey = keys.find(k => k.includes(commissionId));
+          if (matchedKey) {
+            commissionData = JSON.parse(localStorage.getItem(matchedKey));
+            addLog("從本地備用快取成功載入資料！", 'success');
+            onDataLoaded();
+          } else {
+            addLog("本地與雲端均無法取得委託資料。", 'warn');
+          }
+        });
+    }
+
+    // Initialize Sandbox
+    function onDataLoaded() {
+      addLog(`[DH_Engine] 已成功解析委託參數：`, 'info');
+      addLog(`> 學術領域: ${commissionData.context}`);
+      addLog(`> 異常特徵: ${commissionData.exceptions}`);
+      addLog(`> 責任簽核: ${commissionData.signoff}`);
+      addLog(`> 底層依賴: ${commissionData.dependencies}`);
+      addLog(`> 渲染偏好: ${commissionData.rendering}`);
+
+      addLog(`[DH_Engine] 正在載入畸零封包對決框架 (boss-fight.js)...`, 'info');
+      
+      // Calculate SHA256 hashes mock
+      const shaRaw = generateSHA256(JSON.stringify(commissionData));
+      const shaEnv = generateSHA256(commissionData.dependencies + "BulkExtractorv2.1");
+      document.getElementById('sha-raw').textContent = shaRaw;
+      document.getElementById('sha-env').textContent = shaEnv;
+
+      // Start Canvas Sandbox Game
+      if (window.initBossFight) {
+        window.initBossFight('game-canvas', {
+          context: commissionData.context,
+          exceptions: commissionData.exceptions,
+          onWin: () => {
+            addLog("過載簽核已全部完成，證據鏈保存就緒！正在生成行車紀錄器報告...", 'success');
+            buildMarkdownAndFinalize(shaRaw, shaEnv);
+          },
+          onLose: () => {
+            addLog("審計失敗！系統發生時間偏移，數據遭 AI 美顏抹除。請重新檢索！", 'warn');
+            alert("學術誠信值過低，系統發生黑箱過載！請點擊確定以重試。");
+            location.reload();
+          }
+        });
+        addLog("法醫監管沙盒載入成功。您可以按下空白鍵或點擊下方按鈕進行「畫押簽核」！", 'success');
+      } else {
+        addLog("錯誤：遊戲引擎載入失敗。", 'warn');
+      }
+    }
+
+    // Helper: generate mock SHA256
+    function generateSHA256(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = (hash << 5) - hash + str.charCodeAt(i);
+        hash |= 0; 
+      }
+      return Array.from({length: 8}, (_, idx) => 
+        Math.abs((hash ^ (idx * 0xff38102a)) % 256).toString(16).padStart(2, '0')
+      ).join('').toUpperCase();
+    }
+
+    // Build Markdown Evidence Report
+    function buildMarkdownAndFinalize(shaRaw, shaEnv) {
+      addLog("正在讀取骨幹規格書模板 customer-spec-template.md...", 'info');
+      
+      fetch('customer-spec-template.md')
+        .then(res => {
+          if (!res.ok) throw new Error('Template file not found');
+          return res.text();
+        })
+        .then(template => {
+          let md = template;
+
+          // Substitutes
+          const clientName = commissionData.name || '匿名研究員';
+          const gatekeeperText = `${commissionData.name}（${commissionData.email}）`;
+          const objectiveText = commissionData.context;
+          const painText = commissionData.exceptions;
+          const tradeoffText = commissionData.rendering;
+          const hallucinationText = "AI 一鍵美顏與靜默極端值過濾";
+          const groundTruthText = commissionData.dependencies;
+          const errorCostText = commissionData.signoff;
+
+          md = md.replace(/\{\{客戶名\}\}/g, clientName)
+                 .replace(/\{\{職位與把關者\}\}/g, gatekeeperText)
+                 .replace(/\{\{商業目標\}\}/g, objectiveText)
+                 .replace(/\{\{核心痛點\}\}/g, painText)
+                 .replace(/\{\{效能體驗權衡\}\}/g, tradeoffText)
+                 .replace(/\{\{底層常識錯誤\}\}/g, hallucinationText)
+                 .replace(/\{\{黃金標準\}\}/g, groundTruthText)
+                 .replace(/\{\{容錯代價\}\}/g, errorCostText);
+
+          // Append Forensic Signatures
+          md += `\n\n## 🔐 法醫密碼學鑑識簽章 (Forensic Metadata)\n`;
+          md += `- **原始數據 SHA-256：** \`${shaRaw}\`\n`;
+          md += `- **環境指紋 SHA-256：** \`${shaEnv}\`\n`;
+          md += `- **事件時間戳：** \`${new Date().toISOString()}\`\n`;
+          md += `- **監管鏈狀態：** 已通過畫押簽核，證據封包完備。\n`;
+
+          compiledMarkdown = md;
+
+          document.getElementById('spec-preview').textContent = md;
+          
+          // Trigger file download
+          triggerDownload();
+
+          // Hide stage, reveal success card
+          document.getElementById('sandbox-stage').classList.add('hidden');
+          document.getElementById('success-card').classList.remove('hidden');
+
+          // Save the completed spec back to Firestore visitors collection
+          saveCompletedSpecToCloud(shaRaw, shaEnv);
+        })
+        .catch(err => {
+          addLog(`讀取模板失敗: ${err.message}，使用後備純文本編譯...`, 'warn');
+          const fallbackMd = `# 學術證據包 - ${commissionData.name}\n\n- 原始雜湊：${shaRaw}\n- 環境指紋：${shaEnv}\n\n## 簽核內容\n${JSON.stringify(commissionData, null, 2)}`;
+          compiledMarkdown = fallbackMd;
+          document.getElementById('spec-preview').textContent = fallbackMd;
+          triggerDownload();
+          document.getElementById('sandbox-stage').classList.add('hidden');
+          document.getElementById('success-card').classList.remove('hidden');
+        });
+    }
+
+    // Trigger spec download
+    function triggerDownload() {
+      if (!compiledMarkdown) return;
+      const blob = new Blob([compiledMarkdown], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `evidence-log-${commissionId}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      addLog("學術行車紀錄器數據包已觸發瀏覽器下載！", 'success');
+    }
+
+    // Trigger download manual binding
+    document.getElementById('download-spec-btn').addEventListener('click', triggerDownload);
+
+    // Save final evidence record back to Firebase
+    function saveCompletedSpecToCloud(shaRaw, shaEnv) {
+      if (commissionId.startsWith('local_')) return;
+
+      db.collection("visitors").add({
+        commissionId: commissionId,
+        name: commissionData.name,
+        email: commissionData.email,
+        context: commissionData.context,
+        exceptions: commissionData.exceptions,
+        signoff: commissionData.signoff,
+        dependencies: commissionData.dependencies,
+        rendering: commissionData.rendering,
+        shaRaw: shaRaw,
+        shaEnv: shaEnv,
+        compiledMarkdown: compiledMarkdown,
+        timestamp: new Date().toISOString()
+      })
+      .then((docRef) => {
+        addLog(`成功將不可篡改證據日誌同步寫入雲端 Firestore (visitors collection)。文件 ID: ${docRef.id}`, 'success');
+      })
+      .catch((err) => {
+        addLog(`寫入雲端失敗 (超時/權限不足)。已為您保存在本地副本中。`, 'warn');
+      });
+    }
+
+    // Canvas Drift Animation (Simple version for consistency)
+    const canvas = document.getElementById('tufte-background-canvas');
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+      
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      function drawGrid() {
+        ctx.clearRect(0, 0, width, height);
+        ctx.strokeStyle = 'rgba(0, 255, 102, 0.03)';
+        ctx.lineWidth = 1;
+        const size = 40;
+        for (let x = 0; x < width; x += size) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, height);
+          ctx.stroke();
+        }
+        for (let y = 0; y < height; y += size) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+          ctx.stroke();
+        }
+      }
+      setInterval(drawGrid, 1000);
+      drawGrid();
+    }
+
+    // Ping simulator
+    setInterval(() => {
+      const rtt = Math.floor(Math.random() * 8 + 12);
+      document.getElementById('network-ping').textContent = `RTT: ${rtt}ms`;
+    }, 4000);
+
+    // Initial load
+    window.onload = loadCommissionAndStart;
+  </script>
+</body>
+</html>

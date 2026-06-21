@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[DH] 啟動學術行車紀錄器委託</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body class="monospace">
+
+  <canvas id="tufte-background-canvas"></canvas>
+
+  <header class="main-header">
+    <div class="container">
+      <div class="header-inner">
+        <a href="index.html" class="logo-area">
+          <span class="logo-tag">[DH]</span>
+          <span class="logo-text">Dynamic Handoff</span>
+        </a>
+        <div class="header-right">
+          <span class="status-badge" id="network-ping">RTT: 15ms</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="margin-top: 100px; margin-bottom: 50px; max-width: 800px;">
+    <section class="card form-card">
+      <div class="card-header">
+        <h1 class="color-laser-green" style="font-size: 2rem; margin-bottom: 10px;">> SEAL RAW DATA / 封印原始數據</h1>
+        <p class="monospace" style="color: var(--color-gray-med);">請填寫您的學術防禦參數，我們的 Agent 團隊將為您自動編譯「學術行車紀錄器」與防彈沙盒。</p>
+      </div>
+
+      <form id="commission-form" style="margin-top: 30px;">
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label style="display: block; color: var(--color-laser-green); margin-bottom: 5px;">[01] 研究者姓名 (Researcher Name)</label>
+          <input type="text" id="client-name" required placeholder="例如：藍染" style="width: 100%; padding: 10px; background: rgba(0,0,0,0.5); border: 1px solid var(--color-gray-dark); color: white; border-radius: var(--border-radius-sm);">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label style="display: block; color: var(--color-laser-green); margin-bottom: 5px;">[02] 電子信箱 (Email Address)</label>
+          <input type="email" id="client-email" required placeholder="例如：aizen@ss.edu.tw" style="width: 100%; padding: 10px; background: rgba(0,0,0,0.5); border: 1px solid var(--color-gray-dark); color: white; border-radius: var(--border-radius-sm);">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label style="display: block; color: var(--color-laser-green); margin-bottom: 5px;">[03] 學術情境與防禦身分 (Academic Context)</label>
+          <textarea id="context" required rows="3" placeholder="您目前身處哪個高度監管、且極度講求『可重現性』的研究領域？（例如：資安鑑識、伺服器日誌分析）" style="width: 100%; padding: 10px; background: rgba(0,0,0,0.5); border: 1px solid var(--color-gray-dark); color: white; border-radius: var(--border-radius-sm); font-family: var(--font-mono);"></textarea>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label style="display: block; color: var(--color-laser-green); margin-bottom: 5px;">[04] 關鍵例外與脆弱特徵 (Critical Exceptions)</label>
+          <textarea id="exceptions" required rows="3" placeholder="在您的海量數據中，最怕被 AI 分析系統『一鍵美顏』自動抹除的『例外與矛盾』是什麼？（例如：畸零封包、時間偏移）" style="width: 100%; padding: 10px; background: rgba(0,0,0,0.5); border: 1px solid var(--color-gray-dark); color: white; border-radius: var(--border-radius-sm); font-family: var(--font-mono);"></textarea>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label style="display: block; color: var(--color-laser-green); margin-bottom: 5px;">[05] 責任保留與強制簽核節點 (Sign-off Nodes)</label>
+          <textarea id="signoff" required rows="3" placeholder="在數據處理流程中，哪一個過濾步驟最危險、絕對不能讓 AI 瞎猜，必須植入『畫押機制』強制您親自簽核？（例如：極端值刪除前）" style="width: 100%; padding: 10px; background: rgba(0,0,0,0.5); border: 1px solid var(--color-gray-dark); color: white; border-radius: var(--border-radius-sm); font-family: var(--font-mono);"></textarea>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label style="display: block; color: var(--color-laser-green); margin-bottom: 5px;">[06] 數位鑑識規格與底層依賴 (Forensic Specs)</label>
+          <textarea id="dependencies" required rows="2" placeholder="為了提供『經驗證的真相狀態』，您的研究必須依循哪些底層 CLI 工具或黃金標準？（例如：Bulk Extractor 版本）" style="width: 100%; padding: 10px; background: rgba(0,0,0,0.5); border: 1px solid var(--color-gray-dark); color: white; border-radius: var(--border-radius-sm); font-family: var(--font-mono);"></textarea>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 30px;">
+          <label style="display: block; color: var(--color-laser-green); margin-bottom: 5px;">[07] 資訊渲染與透明度偏好 (Forensic Rendering)</label>
+          <select id="rendering" style="width: 100%; padding: 10px; background: rgba(0,0,0,0.5); border: 1px solid var(--color-gray-dark); color: white; border-radius: var(--border-radius-sm); font-family: var(--font-mono);">
+            <option value="中性法醫式風格 (Forensic) - 懸停顯示 SHA-256 與 Intent Prompt">中性法醫式風格 (Forensic) - 懸停顯示 SHA-256 與 Intent Prompt</option>
+            <option value="簡約科學風格 (Scientific) - 純數據表格與唯讀日誌軌跡">簡約科學風格 (Scientific) - 純數據表格與唯讀日誌軌跡</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submit-btn" style="width: 100%; font-size: 1.2rem; padding: 15px; text-transform: uppercase;">[ 開始封印原始數據 / SEAL DATA ]</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Firebase SDK Compat -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    // Firebase Config
+    const firebaseConfig = {
+      projectId: "hci-week11-dh"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // Canvas Drift Animation (Simple version for consistency)
+    const canvas = document.getElementById('tufte-background-canvas');
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+      
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      function drawGrid() {
+        ctx.clearRect(0, 0, width, height);
+        ctx.strokeStyle = 'rgba(0, 255, 102, 0.03)';
+        ctx.lineWidth = 1;
+        const size = 40;
+        for (let x = 0; x < width; x += size) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, height);
+          ctx.stroke();
+        }
+        for (let y = 0; y < height; y += size) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+          ctx.stroke();
+        }
+      }
+      setInterval(drawGrid, 1000);
+      drawGrid();
+    }
+
+    // Ping simulator
+    setInterval(() => {
+      const rtt = Math.floor(Math.random() * 8 + 12);
+      document.getElementById('network-ping').textContent = `RTT: ${rtt}ms`;
+    }, 4000);
+
+    // Form submit logic
+    const form = document.getElementById('commission-form');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById('submit-btn');
+      submitBtn.textContent = '正在寫入資料庫加密中...';
+      submitBtn.disabled = true;
+
+      const data = {
+        name: document.getElementById('client-name').value.trim(),
+        email: document.getElementById('client-email').value.trim(),
+        context: document.getElementById('context').value.trim(),
+        exceptions: document.getElementById('exceptions').value.trim(),
+        signoff: document.getElementById('signoff').value.trim(),
+        dependencies: document.getElementById('dependencies').value.trim(),
+        rendering: document.getElementById('rendering').value,
+        timestamp: new Date().toISOString()
+      };
+
+      // Add to Firestore commissions collection
+      db.collection("commissions").add(data)
+        .then((docRef) => {
+          // Redirect to sandbox game
+          window.location.href = `game.html?id=${docRef.id}`;
+        })
+        .catch((err) => {
+          console.error("Firestore save failed, falling back to local cache:", err);
+          // Fallback to local storage if offline/timeout
+          const localId = "local_" + Date.now();
+          localStorage.setItem(`dh_commission_${localId}`, JSON.stringify(data));
+          window.location.href = `game.html?id=${localId}`;
+        });
+    });
+  </script>
+</body>
+</html>
