@@ -1,0 +1,27 @@
+[
+  {
+    "id": 1001,
+    "name": "五條悟",
+    "role": "CTO",
+    "email": "gojo@gmail.com",
+    "funding": "Bootstrapped",
+    "painPoints": [
+      "prompt-drop"
+    ],
+    "detail": "用戶上傳一個行銷文案 CSV 後，大模型需要 45 秒進行分析。在等待期間，用戶只看到一個完全空白的對話框和旋轉的 Loading 圖示，導致 60% 的用戶在 10 秒內直接關閉網頁。",
+    "timestamp": "2026-06-20T23:49:28.828Z"
+  },
+  {
+    "id": 1002,
+    "name": "林佳嶔",
+    "role": "共同創辦人",
+    "email": "brucelin264@gmail.com",
+    "funding": "Bootstrapped",
+    "painPoints": [
+      "prompt-drop",
+      "latency-sync"
+    ],
+    "detail": "用戶在對話框輸入複雜的 AI 開發需求後，系統進入生成階段。由於缺乏「神經表達介面（Neural Expressive UI）」的動態進度反饋，用戶長達 30 秒只能面對一個卡死的畫面與轉圈圈圖示。這種極高的互動摩擦與時間體感延遲，導致大量用戶誤以為系統當機，在生成完成前就憤而關閉網頁，造成 Day-1 用戶極高的流失率。",
+    "timestamp": "2026-06-21T00:02:32.866Z"
+  }
+]

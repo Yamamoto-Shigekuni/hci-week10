@@ -1,0 +1,21 @@
+{
+  "name": "dynamic-handoff-backend",
+  "version": "1.0.0",
+  "description": "Backend server for Dynamic Handoff landing page and telemetry form database",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "express",
+    "hci",
+    "landing-page"
+  ],
+  "author": "Dynamic Handoff",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}

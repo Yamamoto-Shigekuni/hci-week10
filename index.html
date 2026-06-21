@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dynamic Handoff | 專為大模型打造的神經表達介面 (Neural Expressive UI)</title>
+  <meta name="description" content="我們優化大模型生成延遲與互動摩擦力，終結用戶首日流失。別再只做對話框。你的大模型值得擁有神經表達介面。">
+  
+  <!-- SEO & Social Meta -->
+  <meta property="og:title" content="Dynamic Handoff | 專為大模型打造的神經表達介面">
+  <meta property="og:description" content="我們優化大模型生成延遲與互動摩擦力，終結用戶首日流失。別再只做對話框。">
+  <meta property="og:type" content="website">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-mode">
+  
+  <!-- Tufte Background Canvas -->
+  <canvas id="tufte-background-canvas"></canvas>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <span class="laser-green">[DH]</span>
+        <span class="brand-text">Dynamic Handoff</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#who-we-serve" class="nav-link">目標客群</a>
+        <a href="#story" class="nav-link">創辦人故事</a>
+        <a href="#services" class="nav-link">HCI 互動工程</a>
+        <a href="#diagnostic-form" class="btn btn-secondary btn-sm nav-cta">預約 HCI 體檢</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="badge">系統狀態：正常運行</div>
+          <h1 class="hero-title">
+            別再只做 <span class="text-strike">對話框</span>。<br>
+            你的大模型值得擁有 <span class="laser-green text-glow">神經表達介面</span>。
+          </h1>
+          <p class="hero-subtitle">
+            我們優化大模型生成延遲與互動摩擦力，終結用戶首日流失。
+          </p>
+          
+          <div class="latency-metrics-row">
+            <div class="metric-box">
+              <span class="metric-label">平均延遲降低</span>
+              <span class="metric-val laser-green">-78%</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">互動步驟 (摩擦力)</span>
+              <span class="metric-val text-white">12 &rarr; 2</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">用戶留存率提升</span>
+              <span class="metric-val laser-green">+43%</span>
+            </div>
+          </div>
+          
+          <div class="hero-actions">
+            <a href="#diagnostic-form" class="btn btn-primary" id="hero-cta-btn">啟動免費 HCI 體檢</a>
+            <a href="#who-we-serve" class="btn btn-outline">閱讀技術藍圖</a>
+          </div>
+        </div>
+
+        <!-- Hero Visualization Panel -->
+        <div class="hero-visualizer-container">
+          <div class="visualizer-window">
+            <div class="window-header">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+              <span class="window-title">dh_neural_expressive_stream.sh</span>
+              <span class="window-ping" id="network-ping">RTT: 24ms</span>
+            </div>
+            
+            <div class="visualizer-body">
+              <!-- Prompt Input Simulator -->
+              <div class="simulator-input-area">
+                <span class="prompt-symbol">&gt;</span>
+                <span id="typing-prompt"></span><span class="cursor-blink">|</span>
+              </div>
+
+              <!-- Particle Flow Stream Canvas -->
+              <div class="stream-bridge">
+                <div class="stream-line"></div>
+                <div class="particle-flow" id="particle-flow-container"></div>
+              </div>
+
+              <!-- Rendered Expressive UI Area -->
+              <div class="simulator-output-area">
+                <div class="output-status-bar">
+                  <span class="status-indicator-dot"></span>
+                  <span class="status-text" id="status-text-output">等待輸入 Prompt...</span>
+                  <span class="output-latency" id="output-latency-display">延遲：0ms</span>
+                </div>
+                
+                <div class="rendered-ui-grid" id="rendered-ui-grid">
+                  <!-- Skeleton items will morph into rich component placeholders -->
+                  <div class="skeleton-card skeleton-chart">
+                    <div class="skeleton-title"></div>
+                    <div class="skeleton-chart-lines">
+                      <div class="skeleton-chart-bar" style="height: 30%"></div>
+                      <div class="skeleton-chart-bar" style="height: 50%"></div>
+                      <div class="skeleton-chart-bar" style="height: 75%"></div>
+                      <div class="skeleton-chart-bar" style="height: 45%"></div>
+                      <div class="skeleton-chart-bar" style="height: 90%"></div>
+                    </div>
+                  </div>
+                  <div class="skeleton-card skeleton-stats">
+                    <div class="skeleton-line-long"></div>
+                    <div class="skeleton-line-short"></div>
+                    <div class="skeleton-line-medium"></div>
+                  </div>
+                  <div class="skeleton-card skeleton-table">
+                    <div class="skeleton-table-header"></div>
+                    <div class="skeleton-table-row"></div>
+                    <div class="skeleton-table-row"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Controller panel -->
+            <div class="visualizer-controls">
+              <span class="controls-label">延遲模擬：</span>
+              <div class="control-buttons">
+                <button class="control-btn" id="ctrl-spinner" data-mode="spinner">
+                  <span class="btn-icon">&#9202;</span> 1.0 傳統對話框 (載入轉圈)
+                </button>
+                <button class="control-btn active" id="ctrl-expressive" data-mode="expressive">
+                  <span class="btn-icon">&#9889;</span> 神經表達流 (漸進式 skeletons)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHO WE SERVE SECTION -->
+    <section id="who-we-serve" class="who-we-serve-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag laser-green">// 目標客群</span>
+          <h2 class="section-title">你是否為只有高爾夫球車駕照的司機，<br>造了一台 F1 賽車？</h2>
+          <p class="section-desc">
+            你剛拿到融資、程式碼產出變得極度便宜，工程師在上個衝刺期瘋狂塞進 20 個新功能。但使用者一進去就集體迷航、直接退出。
+          </p>
+        </div>
+
+        <div class="pain-point-grid">
+          <div class="pain-card">
+            <div class="pain-num">01</div>
+            <h3 class="pain-title">「Loading 轉圈圈」煉獄</h3>
+            <p class="pain-text">
+              在沒有任何互動回饋的情況下，讓用戶乾等模型回應 5 到 10 秒會導致立即流失。用戶討厭的不是延遲，而是對進度失去掌控的挫折感。
+            </p>
+            <div class="pain-metric">首日留存率在此處慘烈下滑 <span class="laser-green">~48%</span>。</div>
+          </div>
+
+          <div class="pain-card">
+            <div class="pain-num">02</div>
+            <h3 class="pain-title">Prompt 挫折感與空白輸入框衝擊</h3>
+            <p class="pain-text">
+              只給用戶一個冰冷的空白輸入框，並期待他們寫出複雜的 Prompt 是一種 HCI 設計失敗。這會帶來極高的認知負載，導致用戶迅速放棄。
+            </p>
+            <div class="pain-metric">Prompt 階段平均跳出率高達 <span class="laser-green">65%</span>。</div>
+          </div>
+
+          <div class="pain-card">
+            <div class="pain-num">03</div>
+            <h3 class="pain-title">功能過載與介面迷航迷宮</h3>
+            <p class="pain-text">
+              在沒有規劃「意圖導向」黃金路徑的情況下，瘋狂膨脹功能。介面變得臃腫、排版雜亂，使用者的工作流隨之斷裂。
+            </p>
+            <div class="pain-metric">價值實現時間 (TTV) 增加達 <span class="laser-green">3.4x</span>。</div>
+          </div>
+        </div>
+
+        <!-- Target Alignment block -->
+        <div class="target-startup-highlight">
+          <div class="highlight-inner">
+            <div class="data-stream-header">
+              <span class="green-dot"></span>
+              <span class="file-name">target_demographic_spec.json</span>
+            </div>
+            <div class="highlight-content">
+              <p><strong>理想客戶畫像：</strong>剛拿到種子輪至 A 輪融資，正在部署自有大模型或 Agent 工作流的 B2B / 專業工具型 AI 原生新創團隊 (AI-Native Startups)。工程師產碼速度暴增，產品卻缺乏極致的人機互動設計，導致投入大量 Token 成本，用戶卻因操作迷航而集體流失。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOUNDER'S STORY SECTION -->
+    <section id="story" class="story-section">
+      <div class="container story-grid-layout">
+        <div class="story-visual">
+          <div class="terminal-bio">
+            <div class="terminal-header">
+              <span class="term-title">bio_profile.sh</span>
+              <span class="term-status">活動會期 ACTIVE</span>
+            </div>
+            <div class="terminal-body monospace">
+              <p class="term-line"><span class="cmd-cyan">guest@dh_server:~$</span> finger founder</p>
+              <p class="term-line">Login: generalist_tw   Name: Dynamic Handoff Founder</p>
+              <p class="term-line">Origin: Taiwan (Hsinchu-Taipei corridor)</p>
+              <p class="term-line">Stack: Docker | PHP | Linux Systems | Data Structures | HCI</p>
+              <p class="term-line">Status: 在非同步資料流與人類直覺之間搭建橋樑</p>
+              <p class="term-line"><span class="cmd-cyan">guest@dh_server:~$</span> cat manifesto.txt</p>
+              <p class="term-output laser-green">"當 Code 變得越來越便宜、靠 LLM 在幾秒內產出程式碼不再是技術壁壘時，產品品味與人機互動 (HCI) 的雕琢便成為新的奢侈品。"</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="story-text-container">
+          <span class="section-tag laser-green">// 創辦人故事</span>
+          <h2 class="section-title">為什麼是我？</h2>
+          <p class="story-paragraph">
+            當 AI 開發工具普及，靠大模型在幾秒內編寫程式碼不再是技術壁壘時，<strong>人機互動（HCI）的品味雕琢便成為新的產品壁壘與奢侈品</strong>。
+          </p>
+          <p class="story-paragraph">
+            作為具備硬核資工與 Web 開發底子（從 PHP 伺服器優化、Docker 容器調度到資料結構極限調優）的台灣工程 Generalist，我深知 LLM API 的延遲極限、Token 運算成本，以及底層系統與瀏覽器渲染的效能邊界。
+          </p>
+          <p class="story-paragraph">
+            我跳出來，是為了打破 AI 1.0 時代冰冷、讓使用者「操作迷航」的空白輸入框限制。我們從資工底層出發，優化非同步資料流，在硬核工程與人類直覺之間建立一座<strong>流暢、具溫度與動態流動感</strong>的 HCI 橋樑，消弭人機互動落差，把強大的演算法變成每個人都能直覺掌控的魔法。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CORE SERVICES SECTION -->
+    <section id="services" class="services-section">
+      <div class="container">
+        <div class="section-header text-center">
+          <span class="section-tag laser-green">// 具體服務內容</span>
+          <h2 class="section-title">HCI 互動工程與評測服務</h2>
+          <p class="section-desc max-w-600">
+            我們從資工底層出發，將嚴謹的計算機科學思維應用於前端互動流，讓您的 AI 產品如魔法般直覺流暢。
+          </p>
+        </div>
+
+        <div class="services-grid">
+          <!-- CARD 1 -->
+          <div class="service-card">
+            <div class="service-icon">&#10041;</div>
+            <h3 class="service-title">AI 互動減脂與黃金路徑重構</h3>
+            <p class="service-description">
+              運用 HCI 經典定律進行認知負載審計，剔除視覺贅肉與多餘輸入框。重新架構「意圖導向」的關鍵使用者流 (Critical User Flow)，建立精準引導式點擊 Spec，大幅縮短用戶的 Time-to-Value。
+            </p>
+            <div class="service-footer">
+              <span class="service-metric">認知摩擦力降低：80%</span>
+              <span class="service-tag-badge">意圖導向 UI</span>
+            </div>
+          </div>
+
+          <!-- CARD 2 -->
+          <div class="service-card">
+            <div class="service-icon">&#9889;</div>
+            <h3 class="service-title">非同步延遲與動態摩擦力設計體檢</h3>
+            <p class="service-description">
+              從網頁渲染與串流傳輸底層，重構 5-10 秒的模型等待體驗。我們將後端 Streaming API 與前端漸進式骨架屏完美對接，設計「有建設性的摩擦力」，把枯燥的等待轉化為富有思考權威感的精緻微互動。
+            </p>
+            <div class="service-footer">
+              <span class="service-metric">體感延遲降低：-90%</span>
+              <span class="service-tag-badge">漸進式串流骨架</span>
+            </div>
+          </div>
+
+          <!-- CARD 3 -->
+          <div class="service-card">
+            <div class="service-icon">&#10000;</div>
+            <h3 class="service-title">HCI 互動易用性評測指標部署</h3>
+            <p class="service-description">
+              呼應極致產品品味，部署 10 大能量化的 AI-UX 評測指標並嵌入數據埋點 (例如「Prompt 挫折率」、「幻覺容忍帶」、「動態介面點擊率」)，讓您如同監控伺服器 CPU 負載一樣，監控用戶的體驗數據。
+            </p>
+            <div class="service-footer">
+              <span class="service-metric">部署評測指標：10 大核心</span>
+              <span class="service-tag-badge">UX 數據監控埋點</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOOKING FORM SECTION -->
+    <section id="diagnostic-form" class="form-section">
+      <div class="container max-w-800">
+        <div class="form-wrapper">
+          
+          <!-- State 1: Active Form -->
+          <div id="booking-form-state">
+            <div class="form-header">
+              <h2 class="form-title">初始化 HCI 診斷體檢</h2>
+              <p class="form-subtitle">
+                填寫您的 AI 產品資訊，我們的創辦人將親自為您的產品進行人機介面延遲與互動瓶頸審計，並預約一場 30 分鐘的專屬 HCI 診斷 Call。
+              </p>
+            </div>
+            
+            <form id="hci-diagnostic-form" autocomplete="off">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="contact-name">您的姓名 <span class="required">*</span></label>
+                  <input type="text" id="contact-name" name="name" required placeholder="例如：林大明">
+                </div>
+                <div class="form-group">
+                  <label for="contact-role">職位 <span class="required">*</span></label>
+                  <input type="text" id="contact-role" name="role" required placeholder="例如：CTO / 共同創辦人">
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="contact-email">公司電子信箱 <span class="required">*</span></label>
+                  <input type="email" id="contact-email" name="email" required placeholder="例如：damon@yourstartup.ai">
+                </div>
+                <div class="form-group">
+                  <label for="startup-funding">目前融資階段 <span class="required">*</span></label>
+                  <select id="startup-funding" name="funding" required>
+                    <option value="" disabled selected>選擇融資階段...</option>
+                    <option value="Pre-seed">Pre-seed (種子前輪)</option>
+                    <option value="Seed">Seed (種子輪)</option>
+                    <option value="Series A">Series A (A 輪)</option>
+                    <option value="Series B+">Series B 輪以上</option>
+                    <option value="Bootstrapped">自籌資金 / Bootstrapped</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>目前產品最嚴重的互動痛點 (可複選) <span class="required">*</span></label>
+                <div class="checkbox-grid">
+                  <label class="checkbox-card-label">
+                    <input type="checkbox" name="pain-points" value="spinner-churn">
+                    <span class="custom-checkbox"></span>
+                    <span class="checkbox-text">Loading 轉圈圈流失 (用戶因等不及模型回應延遲而退出)</span>
+                  </label>
+                  
+                  <label class="checkbox-card-label">
+                    <input type="checkbox" name="pain-points" value="prompt-drop">
+                    <span class="custom-checkbox"></span>
+                    <span class="checkbox-text">Prompt 挫折感 (空白輸入框讓用戶不知道該輸入什麼)</span>
+                  </label>
+
+                  <label class="checkbox-card-label">
+                    <input type="checkbox" name="pain-points" value="feature-bloat">
+                    <span class="custom-checkbox"></span>
+                    <span class="checkbox-text">功能過載與介面臃腫 (選單雜亂、排版擁擠、缺乏導引)</span>
+                  </label>
+
+                  <label class="checkbox-card-label">
+                    <input type="checkbox" name="pain-points" value="latency-sync">
+                    <span class="custom-checkbox"></span>
+                    <span class="checkbox-text">非同步渲染不一致 (後端 Streaming API 與前端元件載入卡頓)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="pain-detail">請描述您應用程式中最糟糕的一段使用者流 (User Flow) <span class="required">*</span></label>
+                <textarea id="pain-detail" name="detail" rows="4" required placeholder="例如：用戶上傳一個行銷文案 CSV 後，大模型需要 45 秒進行分析。在等待期間，用戶只看到一個完全空白的對話框和旋轉的 Loading 圖示，導致 60% 的用戶在 10 秒內直接關閉網頁。"></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block btn-lg" id="submit-btn">
+                <span>啟動遙測分析並預約診斷 Call</span>
+                <span class="btn-subtext">分析介面資料串流，並取得診斷準備指南</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- State 2: Simulated Terminal Success Loading Sequence -->
+          <div id="booking-success-state" class="hidden">
+            <div class="terminal-success">
+              <div class="terminal-success-header">
+                <span class="green-indicator-dot"></span>
+                <span class="terminal-success-title">dh_telemetry_pipeline.log</span>
+                <span class="term-status-badge">管線分析中 PIPELINE RUNNING</span>
+              </div>
+              <div class="terminal-success-body monospace" id="success-terminal-output">
+                <!-- Lines will stream dynamically via JS -->
+              </div>
+              
+              <div class="success-message-card hidden" id="success-message-card">
+                <div class="success-icon-check">&#10003;</div>
+                <h3 class="success-header-title">HCI 診斷通道已建立</h3>
+                <p class="success-desc">
+                  感謝提交。我們已收到您的診斷意圖並完成介面遙測封包解析。行事曆預約邀請與「HCI 診斷準備問卷」已發送至您的電子信箱：<span class="laser-green" id="user-display-email">your email</span>。
+                </p>
+                <p class="success-signature">
+                  - Dynamic Handoff 核心分析引擎 [Low-Ego Partnering]
+                </p>
+                <button class="btn btn-outline btn-sm reset-form-btn" id="reset-form-btn">提交另一個診斷意圖</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="logo">
+          <span class="laser-green">[DH]</span>
+          <span class="brand-text">Dynamic Handoff</span>
+        </div>
+        <p class="footer-tagline">"Stop building chatboxes. Your LLM deserves a Neural Expressive UI."</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <span class="col-title">快速導覽</span>
+          <a href="#who-we-serve">目標客群</a>
+          <a href="#story">創辦人故事</a>
+          <a href="#services">具體服務</a>
+        </div>
+        <div class="footer-col">
+          <span class="col-title">連線遙測</span>
+          <div class="ping-monitor">
+            用戶端延遲：<span id="footer-ping" class="laser-green">18ms</span>
+          </div>
+          <div class="system-time">
+            台北時間：<span id="footer-time" class="monospace">06:50:28</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <p>&copy; 2026 Dynamic Handoff. 台灣手工打造。零無用追蹤器。僅進行原始遙測。</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Custom Scripts -->
+  <script src="script.js"></script>
+</body>
+</html>
