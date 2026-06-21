@@ -427,7 +427,7 @@ function initDiagnosticForm() {
     let backendSyncStatus = 'pending';
     let dbRecordId = null;
 
-    fetch('/api/diagnostic', {
+    fetch('https://hci-week10.onrender.com/api/diagnostic', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, role, email, funding, painPoints, detail })
