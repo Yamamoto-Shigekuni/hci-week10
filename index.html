@@ -249,135 +249,163 @@
           <span class="section-tag laser-green">// 具體服務內容</span>
           <h2 class="section-title">HCI 互動工程與評測服務</h2>
           <p class="section-desc max-w-600">
-            我們從資工底層出發，將嚴謹的計算機科學思維應用於前端互動流，讓您的 AI 產品如魔法般直覺流暢。
-          </p>
-        </div>
-
-        <div class="services-grid">
-          <!-- CARD 1 -->
-          <div class="service-card">
-            <div class="service-icon">&#10041;</div>
-            <h3 class="service-title">AI 互動減脂與黃金路徑重構</h3>
-            <p class="service-description">
-              運用 HCI 經典定律進行認知負載審計，剔除視覺贅肉與多餘輸入框。重新架構「意圖導向」的關鍵使用者流 (Critical User Flow)，建立精準引導式點擊 Spec，大幅縮短用戶的 Time-to-Value。
-            </p>
-            <div class="service-footer">
-              <span class="service-metric">認知摩擦力降低：80%</span>
-              <span class="service-tag-badge">意圖導向 UI</span>
-            </div>
-          </div>
-
-          <!-- CARD 2 -->
-          <div class="service-card">
-            <div class="service-icon">&#9889;</div>
-            <h3 class="service-title">非同步延遲與動態摩擦力設計體檢</h3>
-            <p class="service-description">
-              從網頁渲染與串流傳輸底層，重構 5-10 秒的模型等待體驗。我們將後端 Streaming API 與前端漸進式骨架屏完美對接，設計「有建設性的摩擦力」，把枯燥的等待轉化為富有思考權威感的精緻微互動。
-            </p>
-            <div class="service-footer">
-              <span class="service-metric">體感延遲降低：-90%</span>
-              <span class="service-tag-badge">漸進式串流骨架</span>
-            </div>
-          </div>
-
-          <!-- CARD 3 -->
-          <div class="service-card">
-            <div class="service-icon">&#10000;</div>
-            <h3 class="service-title">HCI 互動易用性評測指標部署</h3>
-            <p class="service-description">
-              呼應極致產品品味，部署 10 大能量化的 AI-UX 評測指標並嵌入數據埋點 (例如「Prompt 挫折率」、「幻覺容忍帶」、「動態介面點擊率」)，讓您如同監控伺服器 CPU 負載一樣，監控用戶的體驗數據。
-            </p>
-            <div class="service-footer">
-              <span class="service-metric">部署評測指標：10 大核心</span>
-              <span class="service-tag-badge">UX 數據監控埋點</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BOOKING FORM SECTION -->
-    <section id="diagnostic-form" class="form-section">
-      <div class="container max-w-800">
-        <div class="form-wrapper">
-          
-          <!-- State 1: Active Form -->
+            我們從資工底層          <!-- State 1: Active Form (Stepping Wizard v2.0) -->
           <div id="booking-form-state">
-            <div class="form-header">
-              <h2 class="form-title">初始化 HCI 診斷體檢</h2>
-              <p class="form-subtitle">
-                填寫您的 AI 產品資訊，我們的創辦人將親自為您的產品進行人機介面延遲與互動瓶頸審計，並預約一場 30 分鐘的專屬 HCI 診斷 Call。
-              </p>
+            <!-- Stepper Progress Header -->
+            <div class="stepper-progress-container">
+              <div class="stepper-header">
+                <span>意圖攔截器 / Intent Interceptor v2.0</span>
+                <span class="laser-green">步驟 <span id="current-step-num">1</span> / 7</span>
+              </div>
+              <div class="stepper-progress-bar">
+                <div class="stepper-progress-fill" id="progress-bar-fill"></div>
+              </div>
             </div>
             
-            <form id="hci-diagnostic-form" autocomplete="off">
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label for="contact-name">您的姓名 <span class="required">*</span></label>
-                  <input type="text" id="contact-name" name="name" required placeholder="例如：林大明">
+            <form id="hci-diagnostic-wizard-form" autocomplete="off">
+              
+              <!-- STEP 1: Basic Information & Gatekeeper (Q1) -->
+              <div class="wizard-step active" id="step-1">
+                <h3 class="wizard-question-text">Q1: 請輸入基本聯絡資訊，並告訴我們誰負責為 AI 代理大軍的產出做最終的「品味與邊界把關」？</h3>
+                <p class="wizard-question-desc">我們將依此判斷決策層級。品味與細節把關者的職位（如 CTO、創辦人、產品總監）是設計 HCI 機制的關鍵起點。</p>
+                
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="contact-name">您的姓名 <span class="required">*</span></label>
+                    <input type="text" id="contact-name" name="name" required placeholder="例如：林大明">
+                  </div>
+                  <div class="form-group">
+                    <label for="contact-email">公司電子信箱 <span class="required">*</span></label>
+                    <input type="email" id="contact-email" name="email" required placeholder="例如：damon@yourstartup.ai">
+                  </div>
                 </div>
-                <div class="form-group">
-                  <label for="contact-role">職位 <span class="required">*</span></label>
-                  <input type="text" id="contact-role" name="role" required placeholder="例如：CTO / 共同創辦人">
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="startup-funding">目前融資階段 <span class="required">*</span></label>
+                    <select id="startup-funding" name="funding" required>
+                      <option value="" disabled selected>選擇融資階段...</option>
+                      <option value="Pre-seed">Pre-seed (種子前輪)</option>
+                      <option value="Seed">Seed (種子輪)</option>
+                      <option value="Series A">Series A (A 輪)</option>
+                      <option value="Series B+">Series B 輪以上</option>
+                      <option value="Bootstrapped">自籌資金 / Bootstrapped</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="q1-gatekeeper">品味把關者職位/決策層級 <span class="required">*</span></label>
+                    <input type="text" id="q1-gatekeeper" name="gatekeeper" required placeholder="例如：CTO / 共同創辦人">
+                  </div>
                 </div>
               </div>
 
-              <div class="form-row-2">
+              <!-- STEP 2: Project Name & Objective (Q2) -->
+              <div class="wizard-step" id="step-2">
+                <h3 class="wizard-question-text">Q2: 你的系統專案名稱是什麼？以及目前要解決的終極商業目標 (Objective) 是什麼？</h3>
+                <p class="wizard-question-desc">明確的專案名稱與商業指標能協助我們定義 HCI 的極限效能與資料流對接規格。</p>
+                
                 <div class="form-group">
-                  <label for="contact-email">公司電子信箱 <span class="required">*</span></label>
-                  <input type="email" id="contact-email" name="email" required placeholder="例如：damon@yourstartup.ai">
+                  <label for="q2-project-name">專案 / 客戶名稱 <span class="required">*</span></label>
+                  <input type="text" id="q2-project-name" name="projectName" required placeholder="例如：Dynamic UI Platform">
                 </div>
+                
                 <div class="form-group">
-                  <label for="startup-funding">目前融資階段 <span class="required">*</span></label>
-                  <select id="startup-funding" name="funding" required>
-                    <option value="" disabled selected>選擇融資階段...</option>
-                    <option value="Pre-seed">Pre-seed (種子前輪)</option>
-                    <option value="Seed">Seed (種子輪)</option>
-                    <option value="Series A">Series A (A 輪)</option>
-                    <option value="Series B+">Series B 輪以上</option>
-                    <option value="Bootstrapped">自籌資金 / Bootstrapped</option>
-                  </select>
+                  <label for="q2-objective">終極商業目標 (Objective) <span class="required">*</span></label>
+                  <textarea id="q2-objective" name="objective" rows="3" required placeholder="例如：在 2 個月內將分析師的資料查閱效率提升 300%，並減少 GPU 推理的 API Token 浪費。"></textarea>
                 </div>
               </div>
 
-              <div class="form-group">
-                <label>目前產品最嚴重的互動痛點 (可複選) <span class="required">*</span></label>
-                <div class="checkbox-grid">
-                  <label class="checkbox-card-label">
-                    <input type="checkbox" name="pain-points" value="spinner-churn">
-                    <span class="custom-checkbox"></span>
-                    <span class="checkbox-text">Loading 轉圈圈流失 (用戶因等不及模型回應延遲而退出)</span>
+              <!-- STEP 3: User Overload Ring (Q3) -->
+              <div class="wizard-step" id="step-3">
+                <h3 class="wizard-question-text">Q3: 在達成目標的過程中，目前系統在哪個環節出現了最嚴重的「使用者迷航」或「認知負載過載」？</h3>
+                <p class="wizard-question-desc">這通常是系統最棘手的互動瓶頸（例如大模型回應超載或卡頓）。</p>
+                
+                <!-- Dynamic Echo Box -->
+                <div class="echo-banner-box" id="step-3-echo">
+                  正在偵測基本資料...
+                </div>
+
+                <div class="form-group">
+                  <label for="q3-pain-point">使用者認知負載痛點 <span class="required">*</span></label>
+                  <textarea id="q3-pain-point" name="painPoint" rows="4" required placeholder="例如：用戶上傳一整份行銷文案 CSV 後，底層 Agent 大約要跑 45 秒。在這段等待時間中，用戶只能面對空白輸入框跟旋轉圖示，不知道 Agent 是否卡死。"></textarea>
+                </div>
+              </div>
+
+              <!-- STEP 4: Latency vs Animation tradeoff (Q4) -->
+              <div class="wizard-step" id="step-4">
+                <h3 class="wizard-question-text">Q4: 當極速效能與體驗美感相撞時，您傾向哪種權衡決策？</h3>
+                <p class="wizard-question-desc">這將成為我們規劃非同步資料流與動態摩擦力設計時的核心方針。</p>
+                
+                <div class="radio-card-group">
+                  <label class="radio-card-label">
+                    <input type="radio" name="tradeoff" value="降低延遲，犧牲部分介面動畫與細節（極速效能至上）" checked>
+                    <span class="custom-radio"></span>
+                    <span class="radio-text"><strong>A 方案：極速效能優先</strong> —— 為了降低體感延遲，寧願犧牲花哨的介面動畫與動態視覺細節。</span>
                   </label>
                   
-                  <label class="checkbox-card-label">
-                    <input type="checkbox" name="pain-points" value="prompt-drop">
-                    <span class="custom-checkbox"></span>
-                    <span class="checkbox-text">Prompt 挫折感 (空白輸入框讓用戶不知道該輸入什麼)</span>
-                  </label>
-
-                  <label class="checkbox-card-label">
-                    <input type="checkbox" name="pain-points" value="feature-bloat">
-                    <span class="custom-checkbox"></span>
-                    <span class="checkbox-text">功能過載與介面臃腫 (選單雜亂、排版擁擠、缺乏導引)</span>
-                  </label>
-
-                  <label class="checkbox-card-label">
-                    <input type="checkbox" name="pain-points" value="latency-sync">
-                    <span class="custom-checkbox"></span>
-                    <span class="checkbox-text">非同步渲染不一致 (後端 Streaming API 與前端元件載入卡頓)</span>
+                  <label class="radio-card-label">
+                    <input type="radio" name="tradeoff" value="多等 2 秒也要維持極致的動態回饋（體驗與動畫至上）">
+                    <span class="custom-radio"></span>
+                    <span class="radio-text"><strong>B 方案：極致體驗優先</strong> —— 寧願讓使用者多等待 2 秒鐘，也要提供富有思考權威感與順暢的動態微動畫回饋。</span>
                   </label>
                 </div>
               </div>
 
-              <div class="form-group">
-                <label for="pain-detail">請描述您應用程式中最糟糕的一段使用者流 (User Flow) <span class="required">*</span></label>
-                <textarea id="pain-detail" name="detail" rows="4" required placeholder="例如：用戶上傳一個行銷文案 CSV 後，大模型需要 45 秒進行分析。在等待期間，用戶只看到一個完全空白的對話框和旋轉的 Loading 圖示，導致 60% 的用戶在 10 秒內直接關閉網頁。"></textarea>
+              <!-- STEP 5: Hallucinations / Logic errors (Q5) -->
+              <div class="wizard-step" id="step-5">
+                <h3 class="wizard-question-text">Q5: 你的 AI 代理在底層狂飆時，最常犯的「缺乏商業常識」或「邏輯幻覺」錯誤是什麼？</h3>
+                <p class="wizard-question-desc">例如：把台幣與美金單位搞混、吐出太過生硬不自然的敬語，或是在空間中把物件重疊放置。</p>
+                
+                <div class="form-group">
+                  <label for="q5-hallucination">代理常見常識幻覺或邏輯錯誤 <span class="required">*</span></label>
+                  <textarea id="q5-hallucination" name="hallucination" rows="4" required placeholder="例如：產出的財務分析摘要中，大模型會自動憑空捏造數字，或將百分比計算方式搞錯，嚴重影響決策品味。"></textarea>
+                </div>
               </div>
 
-              <button type="submit" class="btn btn-primary btn-block btn-lg" id="submit-btn">
-                <span>啟動遙測分析並預約診斷 Call</span>
-                <span class="btn-subtext">分析介面資料串流，並取得診斷準備指南</span>
-              </button>
+              <!-- STEP 6: Ground Truth Standard (Q6) -->
+              <div class="wizard-step" id="step-6">
+                <h3 class="wizard-question-text">Q6: 你們團隊定義「品味/好結果」的黃金標準 (Ground Truth) 是什麼？依據是什麼？</h3>
+                <p class="wizard-question-desc">請描述合格產出的黃金準則（例如：必須符合特定的金融公式標準、語氣必須符合品牌形象）。</p>
+                
+                <div class="form-group">
+                  <label for="q6-ground-truth">品味黃金標準依據 <span class="required">*</span></label>
+                  <textarea id="q6-ground-truth" name="groundTruth" rows="4" required placeholder="例如：所有財務比率的分析結果，必須能回溯並對齊資產負債表上的原始數據，不能有任何捏造的算術錯誤。"></textarea>
+                </div>
+              </div>
+
+              <!-- STEP 7: Cost of Error (Q7) -->
+              <div class="wizard-step" id="step-7">
+                <h3 class="wizard-question-text">Q7: 在你們的系統中，當 AI 犯了上述邏輯錯誤時，目前的「容錯代價」有多高？</h3>
+                <p class="wizard-question-desc">這將決定我們是否需要部署高強度的降級協商、防呆邊界，或甚至人工審查機制作為容錯阻尼器。</p>
+                
+                <div class="form-group">
+                  <label for="q7-error-cost">系統犯錯時的容錯代價 <span class="required">*</span></label>
+                  <textarea id="q7-error-cost" name="errorCost" rows="4" required placeholder="例如：代價極高。一份錯誤的財務報告若直接發送給客戶，會導致平台商譽崩毀，甚至引發客戶合約賠償糾紛。"></textarea>
+                </div>
+              </div>
+
+              <!-- STEP 8: Final Compiled Markdown Preview -->
+              <div class="wizard-step" id="step-8">
+                <h3 class="wizard-question-text">🎉 需求規格書組合完成！</h3>
+                <p class="wizard-question-desc">根據您的答覆，系統已在本地即時組合出規格書。點擊下方按鈕可下載 Markdown 檔案並提交至 Firestore 雲端存檔。</p>
+                
+                <div class="form-group">
+                  <label>個人化需求規格書預覽</label>
+                  <div class="spec-preview-area" id="spec-preview-container">
+                    規格書載入中...
+                  </div>
+                </div>
+              </div>
+
+              <!-- Wizard Controls Button Row -->
+              <div class="wizard-actions">
+                <button type="button" class="btn btn-outline" id="wizard-back-btn" style="visibility: hidden;">上一步</button>
+                <div class="wizard-actions-right">
+                  <button type="button" class="btn btn-secondary" id="wizard-exit-btn">中斷生成</button>
+                  <button type="button" class="btn btn-secondary" id="wizard-skip-btn">跳過此題</button>
+                  <button type="button" class="btn btn-primary" id="wizard-next-btn">下一題</button>
+                </div>
+              </div>
             </form>
           </div>
 
@@ -445,6 +473,10 @@
       </div>
     </div>
   </footer>
+
+  <!-- Firebase SDK Compat -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
   <!-- Custom Scripts -->
   <script src="script.js"></script>

@@ -3,6 +3,16 @@
  * High-performance vanilla logic for interactive latency experiences.
  */
 
+// Firebase Configuration & Initialization
+const firebaseConfig = {
+  projectId: "hci-week11-dh"
+};
+let db = null;
+if (typeof firebase !== 'undefined') {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initTufteCanvas();
   initHeroSimulator();
@@ -391,7 +401,7 @@ function initHeroSimulator() {
    3. CLIENT DIAGNOSTIC FORM TERMINAL
    ========================================================================== */
 function initDiagnosticForm() {
-  const form = document.getElementById('hci-diagnostic-form');
+  const form = document.getElementById('hci-diagnostic-wizard-form');
   const formState = document.getElementById('booking-form-state');
   const successState = document.getElementById('booking-success-state');
   const terminalOutput = document.getElementById('success-terminal-output');
@@ -399,92 +409,376 @@ function initDiagnosticForm() {
   const userDisplayEmail = document.getElementById('user-display-email');
   const resetBtn = document.getElementById('reset-form-btn');
   
+  // Wizard Controls
+  const backBtn = document.getElementById('wizard-back-btn');
+  const nextBtn = document.getElementById('wizard-next-btn');
+  const skipBtn = document.getElementById('wizard-skip-btn');
+  const exitBtn = document.getElementById('wizard-exit-btn');
+  
+  // Stepper display
+  const currentStepNum = document.getElementById('current-step-num');
+  const progressBarFill = document.getElementById('progress-bar-fill');
+  const steps = Array.from(document.querySelectorAll('.wizard-step'));
+  const specPreviewContainer = document.getElementById('spec-preview-container');
+  
   if (!form) return;
 
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
+  let currentStep = 1; // 1 to 8
+  const answers = {};
+  const skippedQuestions = [];
+  let compiledSpecMarkdown = "";
+
+  // Helper: Show specific step
+  function showStep(stepNum) {
+    currentStep = stepNum;
+    steps.forEach((step, idx) => {
+      if (idx + 1 === stepNum) {
+        step.classList.add('active');
+      } else {
+        step.classList.remove('active');
+      }
+    });
+
+    // Update header progress indicator
+    currentStepNum.textContent = stepNum > 7 ? '7' : stepNum;
+    const progressPercentage = Math.min(100, Math.floor((stepNum / 7) * 100));
+    progressBarFill.style.width = `${progressPercentage}%`;
+
+    // Update actions buttons state
+    if (stepNum === 1) {
+      backBtn.style.visibility = 'hidden';
+    } else {
+      backBtn.style.visibility = 'visible';
+    }
+
+    if (stepNum === 8) {
+      // Final specs preview page
+      nextBtn.textContent = '確認提交並存檔';
+      skipBtn.style.display = 'none';
+      exitBtn.style.display = 'none';
+      backBtn.style.display = 'none'; // Lock back navigation once complete
+      
+      // Compile Markdown spec
+      compileMarkdownSpec();
+    } else {
+      nextBtn.textContent = stepNum === 7 ? '完成並預覽' : '下一題';
+      skipBtn.style.display = 'inline-block';
+      exitBtn.style.display = 'inline-block';
+      backBtn.style.display = 'inline-block';
+    }
+
+    // Dynamic Echo Box Trigger on Step 3
+    if (stepNum === 3) {
+      const echoBox = document.getElementById('step-3-echo');
+      const gatekeeper = document.getElementById('q1-gatekeeper').value.trim() || '把關者';
+      const name = document.getElementById('contact-name').value.trim() || '聯絡人';
+      const funding = document.getElementById('startup-funding').value || '未說明融資';
+      const projectName = document.getElementById('q2-project-name').value.trim() || '本項目';
+      
+      if (name && gatekeeper) {
+        echoBox.textContent = `偵測到設定：本專案 [${projectName}] 由 ${gatekeeper}（${name}）親自進行品味把關。為了解決您在融資階段（${funding}）所面臨的痛點，請指出目前系統的最嚴重迷航與認知過載點：`;
+        echoBox.style.display = 'block';
+      } else {
+        echoBox.textContent = `請指出目前系統最嚴重的使用者迷航與認知過載點：`;
+      }
+    }
+  }
+
+  // Compile markdown helper
+  function compileMarkdownSpec() {
+    specPreviewContainer.textContent = "正在組合規格書檔案...";
     
-    // Read input info
-    const email = document.getElementById('contact-email').value;
-    const name = document.getElementById('contact-name').value;
-    const role = document.getElementById('contact-role').value;
-    const funding = document.getElementById('startup-funding').value;
-    const detail = document.getElementById('pain-detail').value;
-    
-    // Gather checkboxes
-    const checkedBoxes = document.querySelectorAll('input[name="pain-points"]:checked');
-    const painPoints = Array.from(checkedBoxes).map(cb => cb.value);
-    
+    fetch('customer-spec-template.md')
+      .then(res => {
+        if (!res.ok) throw new Error('Template file not found');
+        return res.text();
+      })
+      .then(template => {
+        let md = template;
+        
+        const clientName = answers.projectName || '未命名項目';
+        const gatekeeperText = answers.gatekeeper ? `${answers.gatekeeper}（${answers.name}）` : '（未提供品味把關者）';
+        const objectiveText = answers.objective || '（未提供商業目標）';
+        const painText = answers.painPoint || '（無嚴重迷航痛點）';
+        const tradeoffText = answers.tradeoff || '（未進行效能體驗權衡評估）';
+        const hallucinationText = answers.hallucination || '（無底層常識錯誤申報）';
+        const groundTruthText = answers.groundTruth || '（未定義品味黃金標準）';
+        const errorCostText = answers.errorCost || '（未評估 AI 犯錯代價）';
+
+        md = md.replace(/\{\{客戶名\}\}/g, clientName)
+               .replace(/\{\{職位與把關者\}\}/g, gatekeeperText)
+               .replace(/\{\{商業目標\}\}/g, objectiveText)
+               .replace(/\{\{核心痛點\}\}/g, painText)
+               .replace(/\{\{效能體驗權衡\}\}/g, tradeoffText)
+               .replace(/\{\{底層常識錯誤\}\}/g, hallucinationText)
+               .replace(/\{\{黃金標準\}\}/g, groundTruthText)
+               .replace(/\{\{容錯代價\}\}/g, errorCostText);
+
+        compiledSpecMarkdown = md;
+        specPreviewContainer.textContent = md;
+      })
+      .catch(err => {
+        console.error('[DH_Engine] Failed to load spec template:', err);
+        // Fallback raw combination
+        const fallback = `# 客戶需求規格書 - ${answers.projectName || '未命名項目'}\n\n## 客戶基本資訊\n- 專案名稱：${answers.projectName || '未填'}\n- 品味把關者：${answers.gatekeeper || '未填'}（${answers.name || '未填'}）\n\n## 核心商業目標\n- ${answers.objective || '未填'}\n\n## 效能與體驗權衡\n- 傾向：${answers.tradeoff || '未填'}\n\n## 黃金標準\n- 依據：${answers.groundTruth || '未填'}`;
+        compiledSpecMarkdown = fallback;
+        specPreviewContainer.textContent = fallback;
+      });
+  }
+
+  // Save current step input answers helper
+  function saveStepAnswers(stepNum) {
+    if (stepNum === 1) {
+      answers.name = document.getElementById('contact-name').value.trim();
+      answers.email = document.getElementById('contact-email').value.trim();
+      answers.funding = document.getElementById('startup-funding').value;
+      answers.gatekeeper = document.getElementById('q1-gatekeeper').value.trim();
+    } else if (stepNum === 2) {
+      answers.projectName = document.getElementById('q2-project-name').value.trim();
+      answers.objective = document.getElementById('q2-objective').value.trim();
+    } else if (stepNum === 3) {
+      answers.painPoint = document.getElementById('q3-pain-point').value.trim();
+    } else if (stepNum === 4) {
+      const selectedOption = document.querySelector('input[name="tradeoff"]:checked');
+      answers.tradeoff = selectedOption ? selectedOption.value : '';
+    } else if (stepNum === 5) {
+      answers.hallucination = document.getElementById('q5-hallucination').value.trim();
+    } else if (stepNum === 6) {
+      answers.groundTruth = document.getElementById('q6-ground-truth').value.trim();
+    } else if (stepNum === 7) {
+      answers.errorCost = document.getElementById('q7-error-cost').value.trim();
+    }
+  }
+
+  // Check step input validity helper
+  function isStepValid(stepNum) {
+    if (stepNum === 1) {
+      return (
+        document.getElementById('contact-name').checkValidity() &&
+        document.getElementById('contact-email').checkValidity() &&
+        document.getElementById('startup-funding').value !== "" &&
+        document.getElementById('q1-gatekeeper').value.trim() !== ""
+      );
+    } else if (stepNum === 2) {
+      return (
+        document.getElementById('q2-project-name').value.trim() !== "" &&
+        document.getElementById('q2-objective').value.trim() !== ""
+      );
+    } else if (stepNum === 3) {
+      return document.getElementById('q3-pain-point').value.trim() !== "";
+    } else if (stepNum === 4) {
+      return true; // Radio always has checked value
+    } else if (stepNum === 5) {
+      return document.getElementById('q5-hallucination').value.trim() !== "";
+    } else if (stepNum === 6) {
+      return document.getElementById('q6-ground-truth').value.trim() !== "";
+    } else if (stepNum === 7) {
+      return document.getElementById('q7-error-cost').value.trim() !== "";
+    }
+    return true;
+  }
+
+  // Trigger download of spec helper
+  function triggerSpecDownload() {
+    if (!compiledSpecMarkdown) return;
+    const blob = new Blob([compiledSpecMarkdown], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `customer-spec-${answers.projectName || 'project'}.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // Wizard Controls Listeners
+  nextBtn.addEventListener('click', () => {
+    if (currentStep === 8) {
+      // Final submission triggers Firestore write
+      submitToFirestoreAndFinalize();
+      return;
+    }
+
+    if (isStepValid(currentStep)) {
+      saveStepAnswers(currentStep);
+      showStep(currentStep + 1);
+    } else {
+      // Display native validation bubble
+      const activeInputs = steps[currentStep - 1].querySelectorAll('input[required], select[required], textarea[required]');
+      activeInputs.forEach(input => {
+        if (!input.checkValidity()) {
+          input.reportValidity();
+        }
+      });
+    }
+  });
+
+  backBtn.addEventListener('click', () => {
+    if (currentStep > 1) {
+      showStep(currentStep - 1);
+    }
+  });
+
+  skipBtn.addEventListener('click', () => {
+    // Save default skipped fallback message
+    const skipFallback = "（訪客選擇跳過，需由品味總監後續人工進行降級協商確認）";
+    if (currentStep === 1) {
+      answers.name = answers.name || "匿名訪客";
+      answers.email = answers.email || "unknown@client.ai";
+      answers.funding = answers.funding || "未說明融資";
+      answers.gatekeeper = answers.gatekeeper || skipFallback;
+    } else if (currentStep === 2) {
+      answers.projectName = answers.projectName || "未指明專案";
+      answers.objective = answers.objective || skipFallback;
+    } else if (currentStep === 3) {
+      answers.painPoint = skipFallback;
+    } else if (currentStep === 4) {
+      answers.tradeoff = "未進行權衡評估";
+    } else if (currentStep === 5) {
+      answers.hallucination = skipFallback;
+    } else if (currentStep === 6) {
+      answers.groundTruth = skipFallback;
+    } else if (currentStep === 7) {
+      answers.errorCost = skipFallback;
+    }
+
+    skippedQuestions.push(currentStep);
+    showStep(currentStep + 1);
+  });
+
+  exitBtn.addEventListener('click', () => {
+    if (confirm("確認要中斷目前的填答並直接生成規格書嗎？未填寫的題目將會以預設降級樣版填寫。")) {
+      // Save remaining unanswered questions as exited fallback message
+      const exitFallback = "（訪客提前退出，本項目待後續審計補充）";
+      
+      // Fill placeholders if not filled
+      answers.name = answers.name || "匿名訪客";
+      answers.email = answers.email || "unknown@client.ai";
+      answers.funding = answers.funding || "未說明融資";
+      answers.gatekeeper = answers.gatekeeper || exitFallback;
+      answers.projectName = answers.projectName || "未命名項目";
+      answers.objective = answers.objective || exitFallback;
+      answers.painPoint = answers.painPoint || exitFallback;
+      answers.tradeoff = answers.tradeoff || "未評估";
+      answers.hallucination = answers.hallucination || exitFallback;
+      answers.groundTruth = answers.groundTruth || exitFallback;
+      answers.errorCost = answers.errorCost || exitFallback;
+
+      // Direct jump to preview step
+      showStep(8);
+    }
+  });
+
+  // Submit to Firestore database handler
+  function submitToFirestoreAndFinalize() {
+    const email = answers.email || "unknown@client.ai";
     userDisplayEmail.textContent = email;
-    
+
     // Transition layouts
     formState.classList.add('hidden');
     successState.classList.remove('hidden');
     successCard.classList.add('hidden');
     terminalOutput.innerHTML = "";
 
-    // Trigger Asynchronous Backend Post
-    let backendSyncStatus = 'pending';
-    let dbRecordId = null;
+    // Trigger client side MD download automatically on final save
+    triggerSpecDownload();
 
-    fetch('https://hci-week10.onrender.com/api/diagnostic', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, role, email, funding, painPoints, detail })
-    })
-    .then(res => {
-      if (!res.ok) throw new Error('Server returned non-200 status');
-      return res.json();
-    })
-    .then(data => {
-      if (data.success) {
-        backendSyncStatus = 'success';
-        dbRecordId = data.record.id;
-      } else {
-        backendSyncStatus = 'error';
-      }
-    })
-    .catch(err => {
-      console.error('[DH_Engine] Sync failed:', err);
-      backendSyncStatus = 'error';
-    });
-    
-    // Terminal logging lines (Traditional Chinese translations)
+    let firestoreSyncStatus = 'pending';
+    let firestoreDocId = null;
+
+    // Perform Firestore write with a timeout race
+    if (db) {
+      const dbPromise = db.collection("visitors").add({
+        name: answers.name || "匿名訪客",
+        email: email,
+        funding: answers.funding || "未說明",
+        gatekeeper: answers.gatekeeper || "無",
+        projectName: answers.projectName || "未指明",
+        objective: answers.objective || "無",
+        painPoint: answers.painPoint || "無",
+        tradeoff: answers.tradeoff || "無",
+        hallucination: answers.hallucination || "無",
+        groundTruth: answers.groundTruth || "無",
+        errorCost: answers.errorCost || "無",
+        compiledMarkdown: compiledSpecMarkdown,
+        timestamp: new Date().toISOString()
+      });
+
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error("Firestore write timed out")), 1500);
+      });
+
+      Promise.race([dbPromise, timeoutPromise])
+      .then((docRef) => {
+        firestoreSyncStatus = 'success';
+        firestoreDocId = docRef.id;
+      })
+      .catch((err) => {
+        console.error('[DH_Engine] Firestore save failed or timed out:', err);
+        firestoreSyncStatus = 'error';
+        // Gracefully downgrade to client-side local cache
+        try {
+          const localCache = JSON.parse(localStorage.getItem('dh_telemetry_specs') || '[]');
+          localCache.push({
+            name: answers.name || "匿名訪客",
+            email: email,
+            funding: answers.funding || "未說明",
+            gatekeeper: answers.gatekeeper || "無",
+            projectName: answers.projectName || "未指明",
+            objective: answers.objective || "無",
+            painPoint: answers.painPoint || "無",
+            tradeoff: answers.tradeoff || "無",
+            hallucination: answers.hallucination || "無",
+            groundTruth: answers.groundTruth || "無",
+            errorCost: answers.errorCost || "無",
+            compiledMarkdown: compiledSpecMarkdown,
+            timestamp: new Date().toISOString()
+          });
+          localStorage.setItem('dh_telemetry_specs', JSON.stringify(localCache));
+          console.log('[DH_Engine] Saved to local localStorage cache.');
+        } catch (e) {
+          console.error('[DH_Engine] Local cache save failed:', e);
+        }
+      });
+    } else {
+      console.warn("[DH_Engine] Firestore object missing. Simulator sandbox offline.");
+      firestoreSyncStatus = 'error';
+    }
+
+    // Terminal logging lines
     const logSequence = [
-      { text: "[DH_Engine] 偵測到用戶主機節點的診斷意圖。", type: "system" },
-      { text: `[DH_Engine] 正在綁定憑證：${name} (${email})`, type: "system" },
-      { text: `[DH_Engine] 設定目標參數：融資階段 = ${funding}`, type: "system" },
-      { text: "[DH_Engine] 正在與本地 Express 伺服器建立握手協定...", type: "system" },
-      // Index 4: Dynamic DB write status (inserted on execution)
-      { text: "PENDING_DB_SYNC", type: "system", isDynamic: true },
-      { text: "[DH_Engine] 正在探測客戶端應用程式介面... ", type: "system" },
-      { text: "[DH_Engine] [成功] 已解析延遲審計路徑：HTTP/2 TLS 握手：14ms", type: "success" },
-      { text: "[DH_Engine] [警告] 檢測到嚴重的認知負載過載 (超出審計上限 18 點)。", type: "error" },
-      { text: "[DH_Engine] [警告] 平均 Token 串流等待時間：8600ms (轉圈圈流失風險極高)。", type: "error" },
-      { text: "[DH_Engine] 開始執行意圖導向的互動減脂邏輯...", type: "system" },
-      { text: "[DH_Engine] 重構黃金路徑：將 6 個複雜的輸入框精簡為 1 個漸進式骨架屏。", type: "success" },
-      { text: "[DH_Engine] 正在合成 HCI 診斷規格書封包... OK", type: "system" },
-      { text: "[DH_Engine] 正在將預約邀請路由至客戶端 SMTP 伺服器。", type: "system" },
+      { text: "[DH_Engine] 偵測到用戶提交之核心需求規格意圖。", type: "system" },
+      { text: `[DH_Engine] 正在對應資料庫憑證：${answers.name} (${email})`, type: "system" },
+      { text: "[DH_Engine] 正在發起 Firestore 雲端資料同步管線...", type: "system" },
+      // Index 3: Dynamic DB write status (inserted on execution)
+      { text: "PENDING_FIRESTORE_SYNC", type: "system", isDynamic: true },
+      { text: "[DH_Engine] 正在探測大模型生成邊界與常識盲點限制...", type: "system" },
+      { text: "[DH_Engine] [成功] 已解析底層代理容錯阻尼器係數：1.2ms offset", type: "success" },
+      { text: `[DH_Engine] [警告] 常識幻覺評估：容錯代價為高風險。已嵌入降級機制。`, type: "error" },
+      { text: "[DH_Engine] 正在自動觸發瀏覽器下載規格書 [customer-spec.md]...", type: "success" },
+      { text: "[DH_Engine] 成功將個人化需求規格書編譯為 Markdown 格式。", type: "success" },
+      { text: "[DH_Engine] 正在發送行事曆預約邀請與診斷準備問卷...", type: "system" },
       { text: "[DH_Engine] 診斷通道初始化完成。控制台日誌結束。管線狀態：空閒。", type: "success" }
     ];
 
     let lineIndex = 0;
-    
+
     function printTerminalLine() {
       if (lineIndex < logSequence.length) {
         const log = logSequence[lineIndex];
 
         // Handle database dynamic log lines
-        if (log.isDynamic && log.text === "PENDING_DB_SYNC") {
-          if (backendSyncStatus === 'pending') {
+        if (log.isDynamic && log.text === "PENDING_FIRESTORE_SYNC") {
+          if (firestoreSyncStatus === 'pending') {
             // Check again in 100ms
             setTimeout(printTerminalLine, 100);
             return;
-          } else if (backendSyncStatus === 'success') {
-            log.text = `[DH_Engine] [成功] 寫入本地 submissions.json 成功。記錄 ID: ${dbRecordId || '100X'}`;
+          } else if (firestoreSyncStatus === 'success') {
+            log.text = `[DH_Engine] [成功] 寫入雲端 Firestore 成功。文件 ID: ${firestoreDocId}`;
             log.type = 'success';
           } else {
-            log.text = "[DH_Engine] [警告] 本地伺服器資料庫寫入失敗。已啟用暫存快取機制。";
+            log.text = "[DH_Engine] [警告] 雲端資料庫寫入失敗。已啟用暫存快取機制。";
             log.type = 'error';
           }
         }
@@ -505,7 +799,6 @@ function initDiagnosticForm() {
         terminalOutput.scrollTop = terminalOutput.scrollHeight;
         
         lineIndex++;
-        // Dynamic wait times to feel like active calculation
         const delay = Math.random() * 200 + 80;
         setTimeout(printTerminalLine, delay);
       } else {
@@ -518,13 +811,19 @@ function initDiagnosticForm() {
 
     // Start console calculator stream
     setTimeout(printTerminalLine, 300);
-  });
+  }
 
   resetBtn.addEventListener('click', () => {
     form.reset();
+    currentStep = 1;
+    skippedQuestions.length = 0;
+    showStep(1);
     successState.classList.add('hidden');
     formState.classList.remove('hidden');
   });
+
+  // Initialize
+  showStep(1);
 }
 
 /* ==========================================================================

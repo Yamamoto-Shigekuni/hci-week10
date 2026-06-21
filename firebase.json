@@ -1,0 +1,23 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "server.js",
+      "package.json",
+      "package-lock.json",
+      "submissions.json",
+      "highlights-v0.md",
+      "my-assumptions.md",
+      "tool-design.md",
+      "升級規格書 v1.md",
+      "task.md"
+    ]
+  }
+}
